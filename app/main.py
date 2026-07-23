@@ -1,3 +1,5 @@
+from contextlib import asynccontextmanager
+
 from fastapi import Depends, FastAPI
 from sqlalchemy.orm import Session
 from strawberry.fastapi import GraphQLRouter
@@ -12,13 +14,15 @@ async def get_context(db: Session = Depends(get_db)):
 
 graphql_app = GraphQLRouter(schema, context_getter=get_context)
 
-app = FastAPI(title="Mini Task Manager")
-app.include_router(graphql_app, prefix="/graphql")
 
-
-@app.on_event("startup")
-def on_startup():
+@asynccontextmanager
+async def lifespan(app: FastAPI):
     init_db()
+    yield
+
+
+app = FastAPI(title="Mini Task Manager", lifespan=lifespan)
+app.include_router(graphql_app, prefix="/graphql")
 
 
 @app.get("/health")

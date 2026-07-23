@@ -20,7 +20,11 @@ class Query:
     @strawberry.field
     def task(self, info: strawberry.Info, id: strawberry.ID) -> Optional[Task]:
         db: Session = info.context["db"]
-        orm_task = db.query(models.Task).filter(models.Task.id == int(id)).first()
+        try:
+            task_id = int(id)
+        except ValueError:
+            return None
+        orm_task = db.query(models.Task).filter(models.Task.id == task_id).first()
         return task_from_orm(orm_task) if orm_task is not None else None
 
     @strawberry.field

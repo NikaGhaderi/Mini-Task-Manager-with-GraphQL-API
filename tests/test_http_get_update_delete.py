@@ -68,6 +68,16 @@ def test_task_by_id_returns_null_for_unknown_id(client):
     assert data["data"]["task"] is None
 
 
+def test_task_by_id_returns_null_for_non_numeric_id(client):
+    resp = client.post(
+        "/graphql", json={"query": TASK_BY_ID_QUERY, "variables": {"id": "not-a-number"}}
+    )
+    data = resp.json()
+
+    assert "errors" not in data, data
+    assert data["data"]["task"] is None
+
+
 def test_update_task_changes_title_description_and_tags(client):
     task_id = _create_task(client, title="Old title", tags=["draft"])
 
@@ -92,6 +102,15 @@ def test_update_task_returns_null_for_unknown_id(client):
     assert data["data"]["updateTask"] is None
 
 
+def test_update_task_returns_null_for_non_numeric_id(client):
+    variables = {"id": "not-a-number", "input": {"title": "Doesn't matter"}}
+    resp = client.post("/graphql", json={"query": UPDATE_TASK_MUTATION, "variables": variables})
+    data = resp.json()
+
+    assert "errors" not in data, data
+    assert data["data"]["updateTask"] is None
+
+
 def test_delete_task_removes_it(client):
     task_id = _create_task(client, title="To be deleted")
 
@@ -105,3 +124,13 @@ def test_delete_task_removes_it(client):
 def test_delete_task_returns_false_for_unknown_id(client):
     resp = client.post("/graphql", json={"query": DELETE_TASK_MUTATION, "variables": {"id": "9999"}})
     assert resp.json()["data"]["deleteTask"] is False
+
+
+def test_delete_task_returns_false_for_non_numeric_id(client):
+    resp = client.post(
+        "/graphql", json={"query": DELETE_TASK_MUTATION, "variables": {"id": "not-a-number"}}
+    )
+    data = resp.json()
+
+    assert "errors" not in data, data
+    assert data["data"]["deleteTask"] is False

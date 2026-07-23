@@ -42,7 +42,11 @@ class Mutation:
         self, info: strawberry.Info, id: strawberry.ID, input: UpdateTaskInput
     ) -> Optional[Task]:
         db: Session = info.context["db"]
-        orm_task = db.query(models.Task).filter(models.Task.id == int(id)).first()
+        try:
+            task_id = int(id)
+        except ValueError:
+            return None
+        orm_task = db.query(models.Task).filter(models.Task.id == task_id).first()
         if orm_task is None:
             return None
         if input.title is not None:
@@ -60,7 +64,11 @@ class Mutation:
     @strawberry.mutation
     def delete_task(self, info: strawberry.Info, id: strawberry.ID) -> bool:
         db: Session = info.context["db"]
-        orm_task = db.query(models.Task).filter(models.Task.id == int(id)).first()
+        try:
+            task_id = int(id)
+        except ValueError:
+            return False
+        orm_task = db.query(models.Task).filter(models.Task.id == task_id).first()
         if orm_task is None:
             return False
         db.delete(orm_task)
@@ -72,7 +80,11 @@ class Mutation:
         self, info: strawberry.Info, id: strawberry.ID, status: TaskStatus
     ) -> Optional[Task]:
         db: Session = info.context["db"]
-        orm_task = db.query(models.Task).filter(models.Task.id == int(id)).first()
+        try:
+            task_id = int(id)
+        except ValueError:
+            return None
+        orm_task = db.query(models.Task).filter(models.Task.id == task_id).first()
         if orm_task is None:
             return None
         orm_task.status = models.TaskStatusEnum(status.value)

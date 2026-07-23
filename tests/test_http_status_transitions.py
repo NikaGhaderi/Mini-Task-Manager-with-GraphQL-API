@@ -48,3 +48,17 @@ def test_update_status_returns_null_for_unknown_id(client):
 
     assert "errors" not in data, data
     assert data["data"]["updateTaskStatus"] is None
+
+
+def test_update_status_returns_null_for_non_numeric_id(client):
+    resp = client.post(
+        "/graphql",
+        json={
+            "query": UPDATE_STATUS_MUTATION,
+            "variables": {"id": "not-a-number", "status": "DONE"},
+        },
+    )
+    data = resp.json()
+
+    assert "errors" not in data, data
+    assert data["data"]["updateTaskStatus"] is None
